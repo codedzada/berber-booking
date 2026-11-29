@@ -1,63 +1,122 @@
-import barbers from "../../data/barbers.json" with { type: "json" }
+import { pool } from "../db/pool.js";
 
-export function getBarbers(req, res) {
-    const { specialty, status } = req.query
-    let result = barbers
+const COLUMNS = `id, name, specialty, experience_years AS "experienceYears", price, status`;
 
-    if (specialty) {
-        result = result.filter(
-            (b) => b.specialty.toLowerCase() === specialty.toLowerCase()
-        )
-    }
+export async function getBarbers(req, res) {
+  const { specialty, status, maxPrice } = req.query;
+  const conditions = [];
+  const params = [];
 
-    if (status) {
-        result = result.filter(
-            (b) => b.status && b.status.toLowerCase() === status.toLowerCase()
-        )
-    }
+  if (specialty) {
+    params.push(specialty);
+    conditions.push(`lower(specialty) = lower($${params.length})`);
+  }
 
-    res.json(result)
+  if (status) {
+    params.push(status);
+    conditions.push(`lower(status) = lower($${params.length})`);
+  }
+
+  if (maxPrice !== undefined && maxPrice !== "") {
+    params.push(Number(maxPrice));
+    conditions.push(`price <= $${params.length}`);
+  }
+
+  const where =
+    conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+  const sql = `SELECT ${COLUMNS} FROM barbers ${where} ORDER BY id`;
+
+  console.log(sql, params);
+
+  const result = await pool.query(sql, params);
+  res.json(result.rows);
 }
 
-export function getBarberById(req, res) {
-    const id = Number(req.params.id)
-    const barber = barbers.find((b) => b.id === id)
+export async function getBarberById(req, res) {
+  const id = Number(req.params.id);
+  const result = await pool.query(
+    `SELECT ${COLUMNS} FROM barbers WHERE id = $1`,
+    [id]
+  );
+  const barber = result.rows[0];
 
-    if (!barber) {
-        return res.status(404).json({ error: "Barber Tapilmadi" })
-    }
-    res.json(barber)
+  if (!barber) {
+    return res.status(404).json({ error: "Barber Tapilmadi" });
+  }
+  res.json(barber);
 }
 
-export function createBarber(req, res) {
-    const { name, specialty, experienceYears, price, status = "open" } = req.body
-    const id = Math.max(...barbers.map((e) => e.id)) + 1
-    const barber = { id, name, specialty, experienceYears, price, status }
+export async function createBarber(req, res) {
+  const { name, specialty, experienceYears, price, status = "open" } = req.body;
 
-    barbers.push(barber)
-    res.status(201).json(barber)
+  const result = await pool.query(
+    `INSERT INTO barbers (name, specialty, experience_years, price, status)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING ${COLUMNS}`,
+    [name, specialty, experienceYears, price, status]
+  );
+
+  res.status(201).json(result.rows[0]);
 }
 
-export function updateBarber(req, res) {
-    const id = Number(req.params.id)
-    const index = barbers.findIndex((b) => b.id === id)
+export async function updateBarber(req, res) {
+  const id = Number(req.params.id);
+  const { name, specialty, experienceYears, price, status } = req.body;
 
-    if (index === -1) {
-        return res.status(404).json({ error: "Barber tapılmadı" })
-    }
+  const fields = [];
+  const params = [];
 
-    barbers[index] = { ...barbers[index], ...req.body, id }
-    res.json(barbers[index])
+  if (name !== undefined) {
+    params.push(name);
+    fields.push(`name = $${params.length}`);
+  }
+
+  if (specialty !== undefined) {
+    params.push(specialty);
+    fields.push(`specialty = $${params.length}`);
+  }
+
+  if (experienceYears !== undefined) {
+    params.push(experienceYears);
+    fields.push(`experience_years = $${params.length}`);
+  }
+
+  if (price !== undefined) {
+    params.push(price);
+    fields.push(`price = $${params.length}`);
+  }
+
+  if (status !== undefined) {
+    params.push(status);
+    fields.push(`status = $${params.length}`);
+  }
+
+  if (fields.length === 0) {
+    return res.status(400).json({ error: "Yenilənmək üçün sahə göndərilməyib" });
+  }
+
+  params.push(id);
+  const sql = `UPDATE barbers SET ${fields.join(", ")} WHERE id = $${params.length} RETURNING ${COLUMNS}`;
+
+  const result = await pool.query(sql, params);
+
+  if (result.rowCount === 0) {
+    return res.status(404).json({ error: "Barber tapılmadı" });
+  }
+
+  res.json(result.rows[0]);
 }
 
-export function deleteBarber(req, res) {
-    const id = Number(req.params.id)
-    const index = barbers.findIndex((b) => b.id === id)
+export async function deleteBarber(req, res) {
+  const id = Number(req.params.id);
+  const result = await pool.query(
+    `DELETE FROM barbers WHERE id = $1`,
+    [id]
+  );
 
-    if (index === -1) {
-        return res.status(404).json({ error: "Barber tapılmadı" })
-    }
+  if (result.rowCount === 0) {
+    return res.status(404).json({ error: "Barber tapılmadı" });
+  }
 
-    barbers.splice(index, 1)
-    res.status(204).end()
+  res.status(204).end();
 }

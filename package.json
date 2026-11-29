@@ -4,8 +4,8 @@
   "description": "Bərbər və salonlar üçün onlayn vaxt rezervasiyası və idarəetmə platforması.",
   "main": "server.js",
   "scripts": {
-    "dev": "node --watch server.js",
-    "start": "node server.js",
+    "dev": "node --env-file=.env --watch server.js",
+    "start": "node --env-file=.env server.js",
     "db:psql": "docker compose exec db psql -U barber_booking -d barber_booking",
     "db:reset": "docker compose exec db psql -U barber_booking -d barber_booking -f /db/schema.sql -f /db/seed.sql"
   },
@@ -22,6 +22,7 @@
   },
   "homepage": "https://github.com/codedzada/berber-booking#readme",
   "dependencies": {
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
   }
 }
