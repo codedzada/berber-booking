@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "node --env-file=.env --watch server.js",
     "start": "node --env-file=.env server.js",
+    "typecheck": "tsc --noEmit",
+    "report": "tsx scripts/report.ts",
     "db:psql": "docker compose exec db psql -U barber_booking -d barber_booking",
     "db:reset": "docker compose exec db psql -U barber_booking -d barber_booking -f /db/schema.sql -f /db/seed.sql"
   },
@@ -24,5 +26,10 @@
   "dependencies": {
     "express": "^5.3.0",
     "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
   }
 }
