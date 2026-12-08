@@ -1,11 +1,13 @@
+import { Request, Response } from "express";
+
 import { pool } from "../db/pool.js";
 
 const COLUMNS = `id, name, specialty, experience_years AS "experienceYears", price, status`;
 
-export async function getBarbers(req, res) {
+export async function getBarbers(req: Request, res: Response): Promise<void> {
   const { specialty, status, maxPrice } = req.query;
-  const conditions = [];
-  const params = [];
+  const conditions: string[] = [];
+  const params: unknown[] = [];
 
   if (specialty) {
     params.push(specialty);
@@ -23,7 +25,7 @@ export async function getBarbers(req, res) {
   }
 
   const where =
-    conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+  conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
   const sql = `SELECT ${COLUMNS} FROM barbers ${where} ORDER BY id`;
 
   console.log(sql, params);
@@ -32,7 +34,7 @@ export async function getBarbers(req, res) {
   res.json(result.rows);
 }
 
-export async function getBarberById(req, res) {
+export async function getBarberById(req: Request, res: Response): Promise <void> {
   const id = Number(req.params.id);
   const result = await pool.query(
     `SELECT ${COLUMNS} FROM barbers WHERE id = $1`,
@@ -41,12 +43,13 @@ export async function getBarberById(req, res) {
   const barber = result.rows[0];
 
   if (!barber) {
-    return res.status(404).json({ error: "Barber Tapilmadi" });
+    res.status(404).json({ error: "Barber Tapilmadi" });
+    return 
   }
   res.json(barber);
 }
 
-export async function createBarber(req, res) {
+export async function createBarber(req: Request, res: Response): Promise<void> {
   const { name, specialty, experienceYears, price, status = "open" } = req.body;
 
   const result = await pool.query(
@@ -59,12 +62,12 @@ export async function createBarber(req, res) {
   res.status(201).json(result.rows[0]);
 }
 
-export async function updateBarber(req, res) {
+export async function updateBarber(req: Request, res: Response): Promise<void> {
   const id = Number(req.params.id);
   const { name, specialty, experienceYears, price, status } = req.body;
 
-  const fields = [];
-  const params = [];
+  const fields: string[] = [];
+  const params: unknown[] = [];
 
   if (name !== undefined) {
     params.push(name);
@@ -92,7 +95,8 @@ export async function updateBarber(req, res) {
   }
 
   if (fields.length === 0) {
-    return res.status(400).json({ error: "Yenilənmək üçün sahə göndərilməyib" });
+   res.status(400).json({ error: "Yenilənmək üçün sahə göndərilməyib" });
+    return 
   }
 
   params.push(id);
@@ -101,13 +105,14 @@ export async function updateBarber(req, res) {
   const result = await pool.query(sql, params);
 
   if (result.rowCount === 0) {
-    return res.status(404).json({ error: "Barber tapılmadı" });
+    res.status(404).json({ error: "Barber tapılmadı" });
+     return
   }
 
   res.json(result.rows[0]);
 }
 
-export async function deleteBarber(req, res) {
+export async function deleteBarber(req: Request, res: Response): Promise<void> {
   const id = Number(req.params.id);
   const result = await pool.query(
     `DELETE FROM barbers WHERE id = $1`,
@@ -115,7 +120,8 @@ export async function deleteBarber(req, res) {
   );
 
   if (result.rowCount === 0) {
-    return res.status(404).json({ error: "Barber tapılmadı" });
+    res.status(404).json({ error: "Barber tapılmadı" });
+    return
   }
 
   res.status(204).end();

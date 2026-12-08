@@ -1,6 +1,8 @@
+import type { Request, Response, NextFunction } from "express"
+
 const ALLOWED_STATUSES = ["open", "booked", "cancelled"];
 
-export default function validateBarber(req, res, next) {
+export default function validateBarber(req: Request, res: Response, next: NextFunction): void {
   const { name, specialty, experienceYears, price, status } = req.body || {};
   const details = [];
 
@@ -29,7 +31,8 @@ export default function validateBarber(req, res, next) {
   }
 
   if (details.length > 0) {
-    return res.status(400).json({ details });
+     res.status(400).json({ details });
+     return
   }
 
   next();
