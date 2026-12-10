@@ -1,4 +1,4 @@
-export type BarberStatus = 'open' | 'booked' | 'cancelled';
+export type BarberStatus = "open" | "booked" | "cancelled";
 
 export interface Barber {
   readonly id: number;
@@ -9,6 +9,12 @@ export interface Barber {
   status: BarberStatus;
 }
 
-export type CreateBarberInput = Omit <Barber, "id">
+export type CreateBarberInput = Omit<Barber, "id">;
 
-export type UpdateBarberInput = Partial <CreateBarberInput>
+export type UpdateBarberInput = Partial<CreateBarberInput>;
+
+export interface BarberFilter {
+  specialty?: string;
+  status?: string;
+  maxPrice?: string;
+}
