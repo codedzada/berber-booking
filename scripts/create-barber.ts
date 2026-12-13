@@ -7,6 +7,7 @@ try {
     experienceYears: 4,
     price: 15,
     status: "open",
+    salonId: 1,
   });
 
   console.log(`Created #${barber.id} ${barber.name} (${barber.status})`);

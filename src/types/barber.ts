@@ -7,6 +7,7 @@ export interface Barber {
   experienceYears: number;
   price: number;
   status: BarberStatus;
+  salonId: number
 }
 
 export type CreateBarberInput = Omit<Barber, "id">;

@@ -7,6 +7,7 @@ const CONFIG = {
     experienceYears: 4,
     price: 25,
     status: "open",
+    salonId: 1,
   },
   patchBody: { price: 30 },
   invalidBody: { name: "" },

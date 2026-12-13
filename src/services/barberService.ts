@@ -32,7 +32,8 @@ export async function updateBarber(
     input.specialty !== undefined ||
     input.experienceYears !== undefined ||
     input.price !== undefined ||
-    input.status !== undefined;
+    input.status !== undefined ||
+    input.salonId !== undefined;
 
   if (!hasAnyField) {
     throw new Error("EMPTY_UPDATE_FIELDS");

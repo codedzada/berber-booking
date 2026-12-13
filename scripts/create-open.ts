@@ -5,6 +5,7 @@ const barber = await createOpenBarber({
   specialty: "fade",
   experienceYears: 4,
   price: 15,
+  salonId: 1,
 })
 
 console.log(`Open #${barber.id} ${barber.name} ${barber.status}`)

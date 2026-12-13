@@ -6,7 +6,7 @@ import type {
   UpdateBarberInput,
 } from "../types/barber.js";
 
-const COLUMNS = `id, name, specialty, experience_years AS "experienceYears", price, status`;
+const COLUMNS = `id, name, specialty, experience_years AS "experienceYears", price, status, salon_id AS "salonId"`;
 
 export async function findAll(filter: BarberFilter): Promise<Barber[]> {
   const conditions: string[] = [];
@@ -46,10 +46,10 @@ export async function findById(id: number): Promise<Barber | null> {
 export async function create(data: CreateBarberInput): Promise<Barber> {
   const status = data.status ?? "open";
   const result = await pool.query<Barber>(
-    `INSERT INTO barbers (name, specialty, experience_years, price, status)
-     VALUES ($1, $2, $3, $4, $5)
+    `INSERT INTO barbers (name, specialty, experience_years, price, status, salon_id)
+     VALUES ($1, $2, $3, $4, $5, $6)
      RETURNING ${COLUMNS}`,
-    [data.name, data.specialty, data.experienceYears, data.price, status]
+    [data.name, data.specialty, data.experienceYears, data.price, status, data.salonId]
   );
 
   return result.rows[0];
@@ -85,6 +85,11 @@ export async function update(
   if (data.status !== undefined) {
     params.push(data.status);
     fields.push(`status = $${params.length}`);
+  }
+
+  if (data.salonId !== undefined) {
+    params.push(data.salonId);
+    fields.push(`salon_id = $${params.length}`);
   }
 
   if (fields.length === 0) {
