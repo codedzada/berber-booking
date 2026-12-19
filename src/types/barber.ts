@@ -10,6 +10,14 @@ export interface Barber {
   salonId: number
 }
 
+export interface BarberWithSalon extends Barber {
+  salon: {
+    id: number;
+    name: string;
+  };
+}
+
+
 export type CreateBarberInput = Omit<Barber, "id">;
 
 export type UpdateBarberInput = Partial<CreateBarberInput>;
