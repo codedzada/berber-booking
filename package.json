@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "report": "tsx scripts/report.ts",
     "db:psql": "docker compose exec db psql -U barber_booking -d barber_booking",
-    "db:reset": "docker compose exec db psql -U barber_booking -d barber_booking -f /db/schema.sql -f /db/seed.sql"
+    "db:reset": "docker compose exec db psql -U barber_booking -d barber_booking -f /db/schema.sql -f /db/seed.sql",
+    "db:migrate": "prisma migrate dev"
   },
   "repository": {
     "type": "git",
@@ -20,11 +21,17 @@
   "author": "",
   "license": "ISC",
   "type": "module",
+"prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
   "bugs": {
     "url": "https://github.com/codedzada/berber-booking/issues"
   },
   "homepage": "https://github.com/codedzada/berber-booking#readme",
   "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "pg": "^8.23.1"
   },
@@ -32,6 +39,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.4",
     "@types/pg": "^8.23.1",
+    "prisma": "^7.10.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
