@@ -11,3 +11,17 @@ VALUES
     ('Kamran Hasanov', 'klassik', 8, 20, 'open', 2),
     ('Rashad Guliyev', 'fade', 3, 15, 'cancelled', 1),
     ('Tural Nasirov', 'saqqal', 5, 12, 'open', 2);
+
+INSERT INTO services (name, price)
+VALUES
+    ('Saç Kəsimi', 20.00),
+    ('Saqqal Baxımı', 15.00),
+    ('Saqqal Boyama', 30.00)
+ON CONFLICT (name) DO NOTHING;
+
+INSERT INTO barber_services (barber_id, service_id)
+VALUES
+    (1, 1),
+    (2, 1),
+    (1, 2)
+ON CONFLICT DO NOTHING;
