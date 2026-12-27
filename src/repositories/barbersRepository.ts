@@ -1,4 +1,5 @@
 import { prisma } from "../db/prisma.js";
+import type { Prisma } from "../generated/prisma/client.js";
 import type { BarberStatus } from "../generated/prisma/enums.js";
 import type {
   BarberFilter,
@@ -6,14 +7,25 @@ import type {
   UpdateBarberInput,
 } from "../types/barber.js";
 
-const barberIncludeSalon = {
+export const WITH_RELATIONS = {
   salon: {
     select: {
       id: true,
       name: true,
     },
   },
-} as const;
+  services: {
+    select: {
+      service: {
+        select: {
+          id: true,
+          name: true,
+          price: true,
+        },
+      },
+    },
+  },
+} as const satisfies Prisma.BarberInclude;
 
 function toPrismaStatus(status?: string): BarberStatus | undefined {
   if (status === "open" || status === "closed") {
@@ -33,6 +45,10 @@ function isPrismaNotFound(err: unknown): boolean {
 
 export async function findAll(filter: BarberFilter) {
   const status = toPrismaStatus(filter.status);
+  const serviceId =
+    filter.serviceId !== undefined && filter.serviceId !== ""
+      ? Number(filter.serviceId)
+      : undefined;
 
   return prisma.barber.findMany({
     where: {
@@ -43,8 +59,11 @@ export async function findAll(filter: BarberFilter) {
       ...(filter.maxPrice !== undefined && filter.maxPrice !== ""
         ? { price: { lte: Number(filter.maxPrice) } }
         : {}),
+      ...(serviceId !== undefined && !Number.isNaN(serviceId)
+        ? { services: { some: { serviceId } } }
+        : {}),
     },
-    include: barberIncludeSalon,
+    include: WITH_RELATIONS,
     orderBy: { id: "asc" },
   });
 }
@@ -52,12 +71,13 @@ export async function findAll(filter: BarberFilter) {
 export async function findById(id: number) {
   return prisma.barber.findUnique({
     where: { id },
-    include: barberIncludeSalon,
+    include: WITH_RELATIONS,
   });
 }
 
 export async function create(data: CreateBarberInput) {
   const status: BarberStatus = toPrismaStatus(data.status) ?? "open";
+  const serviceIds = Array.isArray(data.serviceIds) ? data.serviceIds : [];
 
   return prisma.barber.create({
     data: {
@@ -69,8 +89,17 @@ export async function create(data: CreateBarberInput) {
       salon: {
         connect: { id: data.salonId },
       },
+      ...(serviceIds.length > 0
+        ? {
+            services: {
+              create: serviceIds.map((serviceId) => ({
+                service: { connect: { id: serviceId } },
+              })),
+            },
+          }
+        : {}),
     },
-    include: barberIncludeSalon,
+    include: WITH_RELATIONS,
   });
 }
 
@@ -104,7 +133,7 @@ export async function update(id: number, data: UpdateBarberInput) {
           ? { salon: { connect: { id: data.salonId } } }
           : {}),
       },
-      include: barberIncludeSalon,
+      include: WITH_RELATIONS,
     });
   } catch (err) {
     if (isPrismaNotFound(err)) {

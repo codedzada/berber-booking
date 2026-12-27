@@ -1,5 +1,11 @@
 export type BarberStatus = "open" | "booked" | "cancelled";
 
+export interface BarberServiceItem {
+  id: number;
+  name: string;
+  price: number;
+}
+
 export interface Barber {
   readonly id: number;
   name: string;
@@ -7,7 +13,8 @@ export interface Barber {
   experienceYears: number;
   price: number;
   status: BarberStatus;
-  salonId: number
+  salonId: number;
+  services?: BarberServiceItem[];
 }
 
 export interface BarberWithSalon extends Barber {
@@ -17,13 +24,15 @@ export interface BarberWithSalon extends Barber {
   };
 }
 
-
-export type CreateBarberInput = Omit<Barber, "id">;
+export interface CreateBarberInput extends Omit<Barber, "id" | "services"> {
+  serviceIds?: number[];
+}
 
 export type UpdateBarberInput = Partial<CreateBarberInput>;
 
 export interface BarberFilter {
   specialty?: string;
   status?: string;
-  maxPrice?: string;
+  maxPrice?: string | number;
+  serviceId?: string | number;
 }

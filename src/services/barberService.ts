@@ -21,6 +21,7 @@ export async function createBarber(input: CreateBarberInput): Promise<Barber> {
   const payload: CreateBarberInput = {
     ...input,
     status: input.status ?? "open",
+    serviceIds: Array.isArray(input.serviceIds) ? input.serviceIds : [],
   };
 
   const row = await barbersRepository.create(payload);
@@ -48,6 +49,5 @@ export async function updateBarber(
 }
 
 export async function deleteBarber(id: number): Promise<boolean> {
-  const deleted = await barbersRepository.remove(id);
-  return Boolean(deleted);
+  return barbersRepository.remove(id);
 }
