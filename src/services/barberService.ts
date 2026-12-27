@@ -1,4 +1,5 @@
 import * as barbersRepository from "../repositories/barbersRepository.js";
+import { mapBarber } from "../mappers/barber.mapper.js";
 import type {
   Barber,
   BarberFilter,
@@ -7,11 +8,13 @@ import type {
 } from "../types/barber.js";
 
 export async function listBarbers(filter: BarberFilter): Promise<Barber[]> {
-  return barbersRepository.findAll(filter);
+  const rows = await barbersRepository.findAll(filter);
+  return rows.map(mapBarber);
 }
 
 export async function getBarber(id: number): Promise<Barber | null> {
-  return barbersRepository.findById(id);
+  const row = await barbersRepository.findById(id);
+  return row ? mapBarber(row) : null;
 }
 
 export async function createBarber(input: CreateBarberInput): Promise<Barber> {
@@ -20,7 +23,8 @@ export async function createBarber(input: CreateBarberInput): Promise<Barber> {
     status: input.status ?? "open",
   };
 
-  return barbersRepository.create(payload);
+  const row = await barbersRepository.create(payload);
+  return mapBarber(row);
 }
 
 export async function updateBarber(
@@ -39,9 +43,11 @@ export async function updateBarber(
     throw new Error("EMPTY_UPDATE_FIELDS");
   }
 
-  return barbersRepository.update(id, input);
+  const row = await barbersRepository.update(id, input);
+  return row ? mapBarber(row) : null;
 }
 
 export async function deleteBarber(id: number): Promise<boolean> {
-  return barbersRepository.remove(id);
+  const deleted = await barbersRepository.remove(id);
+  return Boolean(deleted);
 }
